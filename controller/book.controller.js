@@ -1,20 +1,19 @@
-const {BOOKS} = require('../models/book');
+const booksTable = require('../models/book.model');
+const db = require("../db");
+const {eq} = require('drizzle-orm');
 
 
-exports.getAllbooks = function(req, res)
+exports.getAllbooks = async function(req, res)
     {
-        res.json(BOOKS)
+        const books = await db.select().from(booksTable);
+        return res.json(books);
     };
 
-exports.getAllid = function(req,res)
+exports.getAllid = async function(req,res)
     {
-        const id = Number(req.params.id);  // stricter than parseInt
-
-    if (isNaN(id)) {
-        return res.status(400).json({ error: "id must be of type number" });
-    }
-
-    const book = BOOKS.find((e) => e.id === id);
+        const id = req.params.id;  // stricter than parseInt
+        
+        const book = await  db.select().from(booksTable).where(table=>eq(table.id,id)).limit(1);
 
     if (!book) {
         return res
@@ -25,36 +24,34 @@ exports.getAllid = function(req,res)
     return res.json(book);
     }
 
-exports.postAllbooks = function(req,res){
+exports.postAllbooks = async function(req,res){
 
-    const {author ,title} = req.body;
+    const {title,description,authorID } = req.body;
     if(!title || title=== '') return res.status(400).json({error: `no title given`})
 
-    if(!author || author === '') return res.status(400).json({error: `no author given`})
+    const [result] = await db
+    .insert(booksTable)
+    .values({
+        title,
+        authorID,
+        description,
 
-    const id = BOOKS.length+1;
+    })
+    .returning({
+        id: booksTable.id,
+    })
 
-    const book ={id,title,author};
-    BOOKS.push(book);
 
-    return res.json({message : 'book created ',id});
+    return res.json({message : 'book created ',id: result.id});
  }
 
- exports.deletebook = function(req,res)
+ exports.deletebook = async function(req,res)
  {
-    const id= parseInt(req.params.id);
+    const id= req.params.id;
 
-    if(isNaN(id)) return res.status(400).json({error: `id must be of type number`});
+    await db.delete(booksTable).where(eq(booksTable.id,id));
 
-    const indextodelete = BOOKS.findIndex((e) => e.id === id);
-    if(indextodelete < 0)
-        return res
-            .status(404)
-            .json({ error: `book with id ${id} does not exist` });
-    
-    books.splice(indextodelete,1); //the number tells how many elements to delete so if 2 then the current and next element is deleted , so only 1 sould be here 
-
-    return res.json({message : 'book deleted ',id});
+    return res.json({message : 'book deleted '});
  }
 
 

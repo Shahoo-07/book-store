@@ -1,5 +1,5 @@
 const express = require('express');
-const {BOOKS} = require('../models/book');
+const {BOOKS} = require("../models/index");
 const controller = require("../controller/book.controller");
 
 const router = express.Router();

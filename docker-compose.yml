@@ -1,0 +1,11 @@
+services:
+
+  postgress:
+    image: postgres:17.4
+    ports:
+      - 5433:5432
+    
+    environment:
+        POSTGRES_DB: book-store
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: pass123
